@@ -8,6 +8,7 @@
   4) 가족센터 채용공고 게시판 - 전남광주 권역 중 나주 인근 센터
 
 결과는 docs/data.js 에 저장한다(index.html 이 읽음). 표준 라이브러리만 사용.
+추천 분류(중국어·다문화, 방과후·돌봄)에 새 공고가 생기면 ntfy 로 휴대폰 알림을 보낸다.
 """
 import datetime as dt
 import html
@@ -24,7 +25,12 @@ KST = dt.timezone(dt.timedelta(hours=9))
 NOW = dt.datetime.now(KST)
 TODAY = NOW.date()
 KEEP_DAYS = 120          # 등록일 기준 보관 기간
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs", "data.js")
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "docs", "data.js")
+SEEN = os.path.join(HERE, "seen.json")            # 이미 알린 공고 id (저장소에 올리지 않음)
+TOPIC_FILE = os.path.join(HERE, "notify_topic.txt")  # ntfy 구독 주제 (저장소에 올리지 않음)
+PAGE = "https://zanehc.github.io/gonggo/"
+CAT_NAME = {"zh": "중국어·다문화 中文·多文化", "after": "방과후·돌봄 课后·托管"}
 
 JGE = "https://www.jge.go.kr/jgemain/na/ntt/"
 JGE_PARAMS = dict(mi=2102, bbsId=1103)
@@ -209,6 +215,49 @@ def collect_family(cutoff):
     return out
 
 
+def push(topic, title, message, click):
+    body = json.dumps(dict(topic=topic, title=title, message=message, click=click,
+                           tags=["school"]), ensure_ascii=False).encode("utf-8")
+    req = urllib.request.Request("https://ntfy.sh/", data=body,
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        r.read()
+
+
+def notify(result):
+    """추천 분류의 새 공고를 알린다. 보내는 데 성공한 것만 '알림 완료'로 기록한다."""
+    if not os.path.exists(TOPIC_FILE):
+        return
+    topic = open(TOPIC_FILE, encoding="utf-8").read().strip()
+    rec = [it for it in result if it["cat"] in CAT_NAME]
+    first_run = not os.path.exists(SEEN)
+    seen = set() if first_run else set(json.load(open(SEEN, encoding="utf-8")))
+    week_ago = (TODAY - dt.timedelta(days=7)).isoformat()
+    fresh = [it for it in rec if it["id"] not in seen and it["reg"] >= week_ago
+             and (not it["due"] or it["due"] >= TODAY.isoformat())]
+    done = {it["id"] for it in rec} - {it["id"] for it in fresh}
+    if first_run:
+        done |= {it["id"] for it in fresh}     # 첫 실행은 기존 공고를 알리지 않는다
+        fresh = []
+    try:
+        for it in fresh[:5]:
+            lines = [it["org"] + (" · " + it["subject"] if it["subject"] else ""),
+                     "마감 截止 " + it["due"] if it["due"] else "마감일은 원문 확인"]
+            if it["lic"]:
+                lines.append("교원자격 필요 需教师资格证")
+            push(topic, f"[{CAT_NAME[it['cat']]}] {it['title']}", chr(10).join(lines), it["url"])
+            done.add(it["id"])
+        if len(fresh) > 5:
+            push(topic, f"새 공고 {len(fresh) - 5}건 더 있음 还有{len(fresh) - 5}条新公告",
+                 "목록에서 확인하세요.", PAGE)
+            done |= {it["id"] for it in fresh[5:]}
+    except Exception as e:                     # 알림 실패는 다음 실행에서 다시 시도
+        print("경고: 알림 전송 실패", e, file=sys.stderr)
+    with open(SEEN, "w", encoding="utf-8") as f:
+        json.dump(sorted(done), f)
+    print(f"알림 {len(fresh)}건" + (" (첫 실행: 기존 공고는 알리지 않음)" if first_run else ""))
+
+
 def main():
     cutoff = (TODAY - dt.timedelta(days=KEEP_DAYS)).isoformat()
     errors = []
@@ -239,6 +288,7 @@ def main():
         f.write("window.DATA = ")
         json.dump(payload, f, ensure_ascii=False, indent=0, separators=(",", ":"))
         f.write(";\n")
+    notify(result)
     by = {}
     for it in result:
         by[it["cat"]] = by.get(it["cat"], 0) + 1

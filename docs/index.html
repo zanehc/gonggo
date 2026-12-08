@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15171a" media="(prefers-color-scheme: dark)">
 <title>나주 강사 모집공고 · 罗州招聘</title>
@@ -185,7 +186,7 @@ footer a{color:inherit}
     info.push("<span>등록 "+it.reg.slice(5).replace("-","/")+"</span>");
     info.push("<span>"+(it.due ? "마감 "+it.due.slice(5).replace("-","/") : "마감일은 원문 확인")+"</span>");
     return '<li><a class="card '+it.cat+(it.open?"":" closed")+'" href="'+esc(it.url)+
-      '" target="_blank" rel="noopener"><div class="tags">'+t.join("")+
+      '" target="_blank" rel="noopener noreferrer"><div class="tags">'+t.join("")+
       '<span class="tag plain">'+esc(it.region||it.src)+" · "+esc(it.src)+'</span></div><div class="title">'+
       esc(it.title)+'</div><div class="info">'+info.join("")+"</div></a></li>";
   }
