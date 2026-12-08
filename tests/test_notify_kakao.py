@@ -43,7 +43,7 @@ class NotifyTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         d = Path(self.tmp.name)
         self.data = d / "data.js"
-        self.cfg = nk.Config({"KAKAO_ROOM_NAME": "테스트", "GONGGO_NOTIFY_STATE": str(d / "state.json")})
+        self.cfg = nk.Config({"KAKAO_ROOM_NAME": "HC", "GONGGO_NOTIFY_STATE": str(d / "state.json")})
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -160,6 +160,27 @@ class NotifyTest(unittest.TestCase):
         self.assertTrue(nk.in_quiet((22, 7), 3))
         self.assertFalse(nk.in_quiet((22, 7), 7))
         self.assertIsNone(nk.parse_quiet("off"))
+
+    def test_blocked_room_refused(self):
+        cfg = nk.Config({"KAKAO_ROOM_NAME": "테스트", "KMSG_BIN": "/bin/echo"})
+        with self.assertRaises(RuntimeError):
+            cfg.require_kakao()
+        with self.assertRaises(RuntimeError):
+            nk.Kmsg(cfg).send("x")              # kmsg 를 부르기 전에 막힌다
+        with self.assertRaises(RuntimeError):
+            nk.write_room(Path(self.tmp.name) / "x.env", "테스트")
+        extra = nk.Config({"KAKAO_ROOM_NAME": "다른방", "KMSG_BIN": "/bin/echo", "GONGGO_BLOCKED_ROOMS": "다른방"})
+        with self.assertRaises(RuntimeError):
+            extra.require_kakao()
+        nk.Config({"KAKAO_ROOM_NAME": "HC", "KMSG_BIN": "/bin/echo"}).require_kakao()
+
+    def test_test_message_keeps_state(self):
+        self.write([item("city-1", cat="etc"), item("fam-1", cat="after", due="", title="방과후 강사 모집")])
+        msg = nk.test_message(self.cfg, nk.load_data(str(self.data)))
+        self.assertIn("알림 시험", msg)
+        self.assertIn("방과후 강사 모집", msg)
+        self.assertNotIn("새 공고 1건", msg)
+        self.assertFalse(self.cfg.state_path.exists())
 
     def test_env_file(self):
         env = Path(self.tmp.name) / "x.env"

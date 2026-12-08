@@ -7,7 +7,7 @@
 - 자동 실행: 이 PC의 작업 스케줄러 `GonggoCollect`가 `run.ps1`을 매일 07:40, 12:40, 17:40에 실행합니다. 교육청 사이트가 해외 접속을 막아 GitHub Actions에서는 수집할 수 없습니다.
 - 실행 기록: `run.log`
 - 휴대폰 알림: 추천 분류에 새 공고가 생기면 ntfy 앱으로 알립니다. 구독 주제는 `notify_topic.txt`에 있고 저장소에는 올리지 않습니다. 이 파일을 지우면 알림이 꺼집니다.
-- 카카오톡 알림: 이 Mac에서 `notify_kakao.py`가 30분마다 조회 페이지의 자료를 읽어, 새 공고가 있으면 카카오톡 방으로 보냅니다. 아래 "카카오톡 알림" 참고.
+- 카카오톡 알림: 이 Mac에서 `notify_kakao.py`가 30분마다 조회 페이지의 자료를 읽어, 새 공고가 있으면 HC에게 카카오톡(1:1 방)으로 보냅니다. 아래 "카카오톡 알림" 참고.
 
 ## 수집처
 
@@ -29,8 +29,9 @@
 
 ## 카카오톡 알림
 
-KRC 발주공고 카톡 릴레이(`com.krcglobal.kakao-relay`)와 같은 방식입니다. 항상 켜진 Mac의 카카오톡 앱을 [kmsg](https://github.com/channprj/kmsg)(macOS 손쉬운 사용 API)로 조작해, 이름이 정확히 일치하는 방 하나로 보냅니다. 카카오 API 키나 토큰은 쓰지 않습니다.
+받는 사람은 HC 한 명입니다. KRC 발주공고 카톡 릴레이(`com.krcglobal.kakao-relay`)의 구조만 참고했습니다. 항상 켜진 Mac의 카카오톡 앱을 [kmsg](https://github.com/channprj/kmsg)(macOS 손쉬운 사용 API)로 조작해, `KAKAO_ROOM_NAME`과 이름이 정확히 일치하는 방 하나(HC와의 1:1 방)로 보냅니다. 카카오 API 키나 토큰은 쓰지 않습니다.
 
+- 그 릴레이가 쓰는 테스트 방(`테스트`)으로는 시험 메시지도 보내지 않습니다. 코드에서 막혀 있고, `GONGGO_BLOCKED_ROOMS`로 막을 방을 더할 수 있습니다.
 - 자료: https://zanehc.github.io/gonggo/data.js (수집 PC가 올린 것). 수집과 알림이 다른 컴퓨터여도 됩니다.
 - 새 공고만: 처음 실행하면 그때 올라와 있는 공고를 기준선으로 저장만 하고 보내지 않습니다. 이후 처음 보는 공고만 한 번 보냅니다. 새 공고가 없으면 아무것도 보내지 않습니다.
 - 보내는 공고: 중국어·다문화, 방과후·돌봄 (기타는 보내지 않음. 마감이 지났거나 등록한 지 7일이 넘은 공고도 제외). `GONGGO_NOTIFY_CATS`로 바꿉니다.
@@ -40,14 +41,21 @@ KRC 발주공고 카톡 릴레이(`com.krcglobal.kakao-relay`)와 같은 방식�
 - 보낸 기록: `~/Library/Application Support/GongGo/kakao-notify/state.json`, 로그: `~/Library/Logs/gonggo-kakao-notify.log`
 - 설정 파일: `~/Library/Application Support/GongGo/kakao-notify/kakao-notify.env` (저장소에 넣지 않음, 예시는 `kakao-notify.env.example`)
 
-설치 (Mac):
+설치 (Mac). 3번까지는 아무것도 보내지 않습니다.
 
 ```bash
-brew install channprj/tap/kmsg && kmsg status        # 손쉬운 사용 권한, 카카오톡 로그인 확인
-# Mac 카카오톡에서 받을 방을 한 번 열어 최근 채팅 목록에 보이게 한다
-python3 notify_kakao.py --dry-run                     # 보낼 내용 미리보기(보내지 않음)
-python3 notify_kakao.py --install --room "방 이름"     # 설정 저장 + launchd 등록(30분마다)
-python3 notify_kakao.py --env-file ~/Library/Application\ Support/GongGo/kakao-notify/kakao-notify.env --check
+# 1. 준비: 손쉬운 사용 권한과 카카오톡 로그인 확인, HC와의 1:1 방을 Mac 카카오톡에서 한 번 열어 둔다
+brew install channprj/tap/kmsg && kmsg status
+# 2. 방 이름 저장(최근 채팅 목록에 보이는 이름 그대로)과 미리보기
+python3 notify_kakao.py --room "HC 방 이름"
+python3 notify_kakao.py --dry-run          # 보낼 내용 미리보기
+python3 notify_kakao.py --test --dry-run   # 시험 메시지 미리보기
+# 3. 점검: 카카오톡 상태와, 그 이름의 방이 정확히 하나인지
+python3 notify_kakao.py --check
+# 4. 시험 전송: HC에게 시험 메시지 1건 (소유자 허락 뒤에만)
+python3 notify_kakao.py --test
+# 5. 자동 실행 등록(30분마다). 첫 실행은 지금 공고를 기준선으로 저장만 하고, 그 뒤 새 공고부터 보낸다
+python3 notify_kakao.py --install
 ```
 
 해제: `python3 notify_kakao.py --uninstall`. 시험: `python3 -m unittest discover -s tests`

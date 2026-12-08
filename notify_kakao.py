@@ -8,13 +8,20 @@
   python3 notify_kakao.py --check                  카카오톡과 대상 방 점검
   python3 notify_kakao.py --dry-run                보낼 내용만 출력(상태 저장 없음)
   python3 notify_kakao.py                          새 공고가 있으면 보낸다
-  python3 notify_kakao.py --install --room "방"    로그인 시 자동 실행(30분마다) 등록
+  python3 notify_kakao.py --room "HC 방"           보낼 방 이름 저장(보내지 않음)
+  python3 notify_kakao.py --install                로그인 시 자동 실행(30분마다) 등록
   python3 notify_kakao.py --uninstall              자동 실행 해제
+
+받는 사람은 HC 한 명이다. KAKAO_ROOM_NAME 에는 HC와의 1:1 방 이름을 적는다.
+다른 봇이 쓰는 테스트 방("테스트")으로는 시험 메시지도 보내지 않도록 막아 두었다.
+
+  python3 notify_kakao.py --test                   시험 메시지 1건 보내기(소유자 허락 뒤에만)
 
 처음 실행하면 지금 올라와 있는 공고를 "이미 본 공고"로 저장만 하고 보내지 않는다.
 한 번 보낸(또는 보내려고 시도한) 공고는 다시 보내지 않는다. 표준 라이브러리만 사용.
 """
 import argparse
+import copy
 import datetime as dt
 import fcntl
 import json
@@ -39,6 +46,8 @@ CAT_LABELS = {"zh": "중국어·다문화", "after": "방과후·돌봄", "etc":
 TITLE_MAX = 60
 FRESH_DAYS = 7           # 이보다 오래전에 등록된 공고는 처음 보더라도 보내지 않는다
 SEEN_KEEP_DAYS = 400
+# 보내면 안 되는 방. ddkkbot/KRC 릴레이의 테스트 방이다. 설정으로 더할 수는 있어도 뺄 수는 없다.
+BLOCKED_ROOMS = ("테스트",)
 
 
 def log(msg):
@@ -77,13 +86,22 @@ class Config:
         self.quiet = parse_quiet(env.get("GONGGO_NOTIFY_QUIET", "22-7"))
         self.per_message = max(1, int(env.get("GONGGO_NOTIFY_PER_MESSAGE", "") or 5))
         self.dry_run = truthy(env.get("GONGGO_NOTIFY_DRY_RUN"))
+        extra = [r.strip() for r in (env.get("GONGGO_BLOCKED_ROOMS") or "").split(",") if r.strip()]
+        self.blocked = set(BLOCKED_ROOMS) | set(extra)
 
     def require_kakao(self):
         missing = [n for n, v in (("KAKAO_ROOM_NAME", self.room), ("KMSG_BIN", self.kmsg)) if not v]
         if missing:
             raise RuntimeError("필수 설정 누락: " + ", ".join(missing))
+        check_room(self.room, self.blocked)
         if not Path(self.kmsg).is_file():
             raise RuntimeError(f"kmsg 실행 파일을 찾을 수 없습니다: {self.kmsg} (brew install channprj/tap/kmsg)")
+
+
+def check_room(room, blocked=BLOCKED_ROOMS):
+    if room.strip() in set(blocked) | set(BLOCKED_ROOMS):
+        raise RuntimeError(f"'{room}' 방으로는 보내지 않습니다(보내면 안 되는 방). "
+                           "KAKAO_ROOM_NAME 에 HC와의 1:1 방 이름을 적어 주세요.")
 
 
 def parse_quiet(raw):
@@ -242,6 +260,7 @@ class Kmsg:
             raise RuntimeError("같은 이름의 방이 여러 개라 안전하게 고를 수 없습니다.")
 
     def send(self, message):
+        check_room(self.cfg.room, self.cfg.blocked)      # 마지막 안전장치
         self._run(["send", self.cfg.room, message, "--deep-recovery", "--keep-window"], 90)
 
 
@@ -330,6 +349,19 @@ def run(cfg, data_source, kmsg, now=None, dry_run=False):
     return code
 
 
+def test_message(cfg, data):
+    """설치 확인용 시험 메시지. 보낸 기록(state)은 건드리지 않는다."""
+    today = dt.datetime.now(KST).date().isoformat()
+    picks = [it for it in data["items"] if it.get("cat") in cfg.cats
+             and not (it.get("due") and it["due"] < today)][:1]
+    one = copy.copy(cfg)
+    one.per_message = 1
+    body = format_messages(picks, one)[0][0].split("\n", 1)[1] if picks else ""
+    return ("[나주 강사 공고] 알림 시험입니다. 앞으로 새 공고가 올라오면 이렇게 보내 드립니다.\n"
+            "(아래는 이미 올라와 있는 공고 예시입니다)\n" + body).rstrip() if body else \
+        f"[나주 강사 공고] 알림 시험입니다. 전체 보기: {compact_url(cfg.page_url)}"
+
+
 # ── 자동 실행 등록 (launchd) ──────────────────────────────────────────────────
 PLIST_TEMPLATE = """<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -373,6 +405,7 @@ def xml_escape(s):
 
 
 def write_room(env_path, room):
+    check_room(room)
     env_path = Path(env_path)
     lines = env_path.read_text(encoding="utf-8").splitlines() if env_path.exists() else []
     lines = [ln for ln in lines if not ln.strip().startswith("KAKAO_ROOM_NAME=")]
@@ -418,9 +451,10 @@ def main(argv=None):
     ap.add_argument("--env-file", help=f"KEY=VALUE 설정 파일 (기본: {DEFAULT_ENV})")
     ap.add_argument("--data", help="data.js 주소나 파일 경로 (기본: GONGGO_DATA_URL)")
     ap.add_argument("--check", action="store_true", help="카카오톡과 대상 방만 점검")
+    ap.add_argument("--test", action="store_true", help="시험 메시지 1건 보내기(보낸 기록은 그대로)")
     ap.add_argument("--dry-run", action="store_true", help="보낼 내용만 출력, 보내지도 저장하지도 않음")
     ap.add_argument("--install", action="store_true", help="launchd 자동 실행 등록")
-    ap.add_argument("--room", help="--install 과 함께: 보낼 카카오톡 방 이름을 설정 파일에 저장")
+    ap.add_argument("--room", help="보낼 카카오톡 방 이름(HC와의 1:1 방)을 설정 파일에 저장")
     ap.add_argument("--uninstall", action="store_true", help="launchd 자동 실행 해제")
     args = ap.parse_args(argv)
 
@@ -436,6 +470,10 @@ def main(argv=None):
         if args.install:
             install(env_path, args.room)
             return 0
+        if args.room:
+            write_room(env_path, args.room)
+            print(f"방 이름을 저장했습니다: {env_path}  (자동 실행은 --install 로 등록)")
+            return 0
         if args.env_file or env_path.is_file():
             load_env_file(env_path)
         cfg = Config()
@@ -445,7 +483,17 @@ def main(argv=None):
         if args.check:
             cfg.require_kakao()
             kmsg.ready()
-            log(f"점검 완료: 카카오톡 정상, 대상 방 1개 확인")
+            log("점검 완료: 카카오톡 정상, 대상 방 1개 확인")
+            return 0
+        if args.test:
+            msg = test_message(cfg, load_data(args.data or cfg.data_url))
+            if cfg.dry_run:
+                print(msg)
+                return 0
+            cfg.require_kakao()
+            kmsg.ready()
+            kmsg.send(msg)
+            log("시험 메시지를 보냈습니다.")
             return 0
         if not cfg.dry_run:
             cfg.require_kakao()
