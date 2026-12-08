@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15171a" media="(prefers-color-scheme: dark)">
+<title>나주 강사 모집공고 · 罗州招聘</title>
+<style>
+:root{
+  --bg:#f6f4ef; --card:#fff; --ink:#1d2126; --sub:#626a73; --line:#e4e0d6;
+  --zh:#b3261e; --zh-bg:#fbe9e6; --after:#17603f; --after-bg:#e2f2e9; --etc:#525a63; --etc-bg:#ebebe7;
+  --warn:#8a5300; --warn-bg:#fdf0d3; --new:#0b57c2; --chip:#fff; --on:#1d2126; --on-ink:#fff;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#15171a; --card:#1f2226; --ink:#eceef0; --sub:#9aa3ad; --line:#30353b;
+    --zh:#ff8f85; --zh-bg:#3d1f1c; --after:#7fd3a6; --after-bg:#17301f; --etc:#b3bac2; --etc-bg:#2b2f34;
+    --warn:#f0c067; --warn-bg:#3a2d10; --new:#8ab8ff; --chip:#1f2226; --on:#eceef0; --on-ink:#15171a;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","PingFang SC","Microsoft YaHei","Malgun Gothic",sans-serif;
+  padding-bottom:env(safe-area-inset-bottom)}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+header{padding:22px 0 10px}
+h1{margin:0;font-size:22px;line-height:1.25;letter-spacing:-.02em}
+h1 small{display:block;font-size:15px;font-weight:500;color:var(--sub);letter-spacing:0;margin-top:2px}
+.meta{margin-top:8px;font-size:13px;color:var(--sub)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;
+  padding:8px 14px;font:inherit;font-size:14px;line-height:1.2;min-height:40px;cursor:pointer;white-space:nowrap}
+.chip b{font-weight:600}
+.chip i{font-style:normal;color:var(--sub);margin-left:5px;font-variant-numeric:tabular-nums}
+.chip[aria-pressed=true]{background:var(--on);color:var(--on-ink);border-color:var(--on)}
+.chip[aria-pressed=true] i{color:inherit;opacity:.7}
+.row{display:flex;gap:8px;margin-top:8px;align-items:center}
+input[type=search]{flex:1;min-width:0;height:42px;border:1px solid var(--line);border-radius:10px;background:var(--card);
+  color:var(--ink);font:inherit;font-size:16px;padding:0 12px;-webkit-appearance:none;appearance:none}
+select{height:42px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;padding:0 8px;max-width:46%}
+.opts{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;font-size:14px;color:var(--sub)}
+.opts label{display:flex;align-items:center;gap:6px;min-height:36px;cursor:pointer}
+.opts input{width:18px;height:18px;accent-color:var(--on)}
+.note{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--warn-bg);color:var(--warn);font-size:14px}
+ul{list-style:none;margin:12px 0 0;padding:0}
+li{margin-bottom:10px}
+a.card{display:block;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--etc);border-radius:12px;
+  padding:12px 14px;color:inherit;text-decoration:none}
+a.card:active{transform:scale(.99)}
+a.card.zh{border-left-color:var(--zh)} a.card.after{border-left-color:var(--after)}
+a.card.closed{opacity:.6}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:7px}
+.tag{font-size:12px;line-height:1.2;padding:4px 8px;border-radius:6px;background:var(--etc-bg);color:var(--etc);font-weight:600;white-space:nowrap}
+.tag.zh{background:var(--zh-bg);color:var(--zh)} .tag.after{background:var(--after-bg);color:var(--after)}
+.tag.warn{background:var(--warn-bg);color:var(--warn)}
+.tag.new{background:none;color:var(--new);border:1px solid currentColor;padding:3px 7px}
+.tag.plain{background:none;border:1px solid var(--line);color:var(--sub);font-weight:500}
+.title{font-size:16px;font-weight:600;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
+.info{margin-top:6px;font-size:13.5px;color:var(--sub);display:flex;flex-wrap:wrap;gap:2px 12px}
+.info span{white-space:nowrap}
+.empty{padding:28px 8px;text-align:center;color:var(--sub);font-size:15px}
+details{margin-top:18px}
+summary{cursor:pointer;padding:12px 2px;font-size:15px;font-weight:600;color:var(--sub);border-top:1px solid var(--line)}
+details ul{margin-top:4px}
+footer{margin:22px 0 30px;font-size:12.5px;color:var(--sub);line-height:1.6}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>나주 강사 모집공고<small>罗州讲师招聘信息</small></h1>
+    <div class="meta" id="meta"></div>
+  </header>
+
+  <div class="bar">
+    <div class="chips" id="chips" role="group" aria-label="분류"></div>
+    <div class="row">
+      <input type="search" id="q" placeholder="검색 搜索 (학교·과목)" autocomplete="off" enterkeyhint="search">
+      <select id="sort" aria-label="정렬">
+        <option value="new">최신순 最新</option>
+        <option value="due">마감 임박순 即将截止</option>
+      </select>
+    </div>
+    <div class="opts">
+      <label><input type="checkbox" id="naju"> 나주만 仅罗州</label>
+    </div>
+  </div>
+
+  <div id="notes"></div>
+  <ul id="list"></ul>
+  <details id="past"><summary id="pastsum"></summary><ul id="pastlist"></ul></details>
+
+  <footer>
+    공고 제목을 누르면 원문으로 이동합니다. 点击公告可查看原文。<br>
+    분류는 제목 기준 자동 분류라 틀릴 수 있습니다. 지원 자격은 반드시 원문에서 확인하세요.<br>
+    分类为自动识别，可能有误，应聘资格请以原文为准。<br>
+    수집처 来源: 전남광주통합특별시교육청 채용정보 · 나주시청 채용정보 · 가족센터 채용공고
+  </footer>
+</div>
+
+<script src="data.js"></script>
+<script>
+(function(){
+  var D = window.DATA || {items:[], updated:"", errors:["데이터 파일을 읽지 못했습니다"]};
+  var CATS = {
+    rec:   {ko:"추천",          zh:"推荐"},
+    zh:    {ko:"중국어·다문화", zh:"中文·多文化"},
+    after: {ko:"방과후·돌봄",   zh:"课后·托管"},
+    etc:   {ko:"기타",          zh:"其他"}
+  };
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
+
+  // 한국 시간 기준 오늘
+  var today = new Date(Date.now() + 9*3600*1000).toISOString().slice(0,10);
+  var days = function(a, b){ return Math.round((Date.parse(b) - Date.parse(a)) / 86400000); };
+
+  D.items.forEach(function(it){
+    it.age = days(it.reg, today);
+    it.left = it.due ? days(today, it.due) : null;
+    // 마감일이 없으면 등록 후 30일까지를 진행 중으로 본다
+    it.open = it.due ? it.left >= 0 : it.age <= 30;
+    it.isNew = it.age <= 3;
+    it.hay = [it.title, it.subject, it.org, it.region, it.src].join(" ").toLowerCase();
+  });
+
+  var state = {cat:"rec", q:"", sort:"new", naju:false};
+  try {
+    var saved = JSON.parse(localStorage.getItem("gonggo") || "{}");
+    ["cat","sort","naju"].forEach(function(k){ if (k in saved) state[k] = saved[k]; });
+    if (!CATS[state.cat]) state.cat = "rec";
+  } catch(e){}
+
+  function inCat(it, cat){ return cat === "rec" ? it.cat !== "etc" : it.cat === cat; }
+  function base(it){
+    if (state.naju && it.region !== "나주") return false;
+    if (state.q && it.hay.indexOf(state.q) < 0) return false;
+    return true;
+  }
+
+  function render(){
+    try { localStorage.setItem("gonggo", JSON.stringify(state)); } catch(e){}
+    var pool = D.items.filter(base);
+
+    $("chips").innerHTML = Object.keys(CATS).map(function(k){
+      var n = pool.filter(function(it){ return it.open && inCat(it, k); }).length;
+      return '<button class="chip" data-cat="'+k+'" aria-pressed="'+(state.cat===k)+'"><b>'+
+        CATS[k].ko+'</b> '+CATS[k].zh+'<i>'+n+'</i></button>';
+    }).join("");
+
+    var rows = pool.filter(function(it){ return inCat(it, state.cat); });
+    var byNew = function(a, b){ return a.reg < b.reg ? 1 : a.reg > b.reg ? -1 : 0; };
+    var open = rows.filter(function(it){ return it.open; }).sort(function(a, b){
+      if (state.sort === "due") {
+        var x = a.left !== null ? a.left : 9999, y = b.left !== null ? b.left : 9999;
+        if (x !== y) return x - y;
+      }
+      return byNew(a, b);
+    });
+    var past = rows.filter(function(it){ return !it.open; }).sort(byNew);
+
+    $("list").innerHTML = open.length ? open.map(card).join("") :
+      '<li class="empty">지금 모집 중인 공고가 없습니다.<br>目前没有正在招聘的公告。</li>';
+    $("past").hidden = !past.length;
+    $("pastsum").textContent = "지난 공고 已截止 (" + past.length + ")";
+    $("pastlist").innerHTML = past.map(card).join("");
+  }
+
+  function card(it){
+    var t = ['<span class="tag '+it.cat+'">'+CATS[it.cat].ko+" "+CATS[it.cat].zh+"</span>"];
+    if (it.isNew) t.push('<span class="tag new">NEW 新</span>');
+    if (!it.open) t.push('<span class="tag plain">마감 已截止</span>');
+    else if (it.left !== null) t.push('<span class="tag '+(it.left<=3?"warn":"plain")+'">'+
+      (it.left===0 ? "오늘 마감 今天截止" : "D-"+it.left)+"</span>");
+    if (it.lic) t.push('<span class="tag warn">교원자격 필요 需教师资格证</span>');
+    var info = ["<span>"+esc(it.org)+"</span>"];
+    if (it.subject) info.push("<span>"+esc(it.subject)+"</span>");
+    info.push("<span>등록 "+it.reg.slice(5).replace("-","/")+"</span>");
+    info.push("<span>"+(it.due ? "마감 "+it.due.slice(5).replace("-","/") : "마감일은 원문 확인")+"</span>");
+    return '<li><a class="card '+it.cat+(it.open?"":" closed")+'" href="'+esc(it.url)+
+      '" target="_blank" rel="noopener"><div class="tags">'+t.join("")+
+      '<span class="tag plain">'+esc(it.region||it.src)+" · "+esc(it.src)+'</span></div><div class="title">'+
+      esc(it.title)+'</div><div class="info">'+info.join("")+"</div></a></li>";
+  }
+
+  // 머리말: 수집 시각과 경고
+  $("meta").textContent = D.updated ? "마지막 수집 更新: " + D.updated : "";
+  var notes = (D.errors || []).map(function(e){ return esc(e) + " — 해당 수집처는 이번에 빠졌습니다."; });
+  if (D.updated && days(D.updated.slice(0,10), today) >= 2)
+    notes.push("이틀 넘게 갱신되지 않았습니다. 자동 수집이 멈췄을 수 있습니다. 数据超过两天未更新。");
+  $("notes").innerHTML = notes.map(function(n){ return '<p class="note">'+n+"</p>"; }).join("");
+
+  $("chips").addEventListener("click", function(e){
+    var b = e.target.closest(".chip"); if (!b) return;
+    state.cat = b.dataset.cat; render();
+  });
+  $("q").addEventListener("input", function(e){ state.q = e.target.value.trim().toLowerCase(); render(); });
+  $("sort").value = state.sort; $("naju").checked = state.naju;
+  $("sort").addEventListener("change", function(e){ state.sort = e.target.value; render(); });
+  $("naju").addEventListener("change", function(e){ state.naju = e.target.checked; render(); });
+  render();
+})();
+</script>
+</body>
+</html>
