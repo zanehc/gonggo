@@ -7,6 +7,7 @@
 - 자동 실행: 이 PC의 작업 스케줄러 `GonggoCollect`가 `run.ps1`을 매일 07:40, 12:40, 17:40에 실행합니다. 교육청 사이트가 해외 접속을 막아 GitHub Actions에서는 수집할 수 없습니다.
 - 실행 기록: `run.log`
 - 휴대폰 알림: 추천 분류에 새 공고가 생기면 ntfy 앱으로 알립니다. 구독 주제는 `notify_topic.txt`에 있고 저장소에는 올리지 않습니다. 이 파일을 지우면 알림이 꺼집니다.
+- 카카오톡 알림: 이 Mac에서 `notify_kakao.py`가 30분마다 조회 페이지의 자료를 읽어, 새 공고가 있으면 카카오톡 방으로 보냅니다. 아래 "카카오톡 알림" 참고.
 
 ## 수집처
 
@@ -25,3 +26,28 @@
 - 기타: 그 밖의 공고. 페이지에서 "기타"를 눌러야 보입니다.
 
 합격자 발표나 심사 결과 글은 저장하지 않습니다. 등록 후 120일이 지난 공고는 빠집니다.
+
+## 카카오톡 알림
+
+KRC 발주공고 카톡 릴레이(`com.krcglobal.kakao-relay`)와 같은 방식입니다. 항상 켜진 Mac의 카카오톡 앱을 [kmsg](https://github.com/channprj/kmsg)(macOS 손쉬운 사용 API)로 조작해, 이름이 정확히 일치하는 방 하나로 보냅니다. 카카오 API 키나 토큰은 쓰지 않습니다.
+
+- 자료: https://zanehc.github.io/gonggo/data.js (수집 PC가 올린 것). 수집과 알림이 다른 컴퓨터여도 됩니다.
+- 새 공고만: 처음 실행하면 그때 올라와 있는 공고를 기준선으로 저장만 하고 보내지 않습니다. 이후 처음 보는 공고만 한 번 보냅니다. 새 공고가 없으면 아무것도 보내지 않습니다.
+- 보내는 공고: 중국어·다문화, 방과후·돌봄 (기타는 보내지 않음. 마감이 지났거나 등록한 지 7일이 넘은 공고도 제외). `GONGGO_NOTIFY_CATS`로 바꿉니다.
+- 메시지: 제목, 분류·기관·마감일, 공고 링크, 조회 페이지. 링크는 카톡 미리보기 카드가 붙지 않도록 `https://`를 뺍니다(KRC 릴레이와 같음). 한 메시지에 최대 5건.
+- 밤 22시~7시에는 보내지 않고 다음 실행으로 미룹니다.
+- 전송 도중 실패하면 실제로 갔는지 알 수 없으므로 다시 보내지 않고 로그에 남깁니다. 카카오톡이 꺼져 있는 등 전송 전에 막히면 다음 실행에서 다시 시도합니다.
+- 보낸 기록: `~/Library/Application Support/GongGo/kakao-notify/state.json`, 로그: `~/Library/Logs/gonggo-kakao-notify.log`
+- 설정 파일: `~/Library/Application Support/GongGo/kakao-notify/kakao-notify.env` (저장소에 넣지 않음, 예시는 `kakao-notify.env.example`)
+
+설치 (Mac):
+
+```bash
+brew install channprj/tap/kmsg && kmsg status        # 손쉬운 사용 권한, 카카오톡 로그인 확인
+# Mac 카카오톡에서 받을 방을 한 번 열어 최근 채팅 목록에 보이게 한다
+python3 notify_kakao.py --dry-run                     # 보낼 내용 미리보기(보내지 않음)
+python3 notify_kakao.py --install --room "방 이름"     # 설정 저장 + launchd 등록(30분마다)
+python3 notify_kakao.py --env-file ~/Library/Application\ Support/GongGo/kakao-notify/kakao-notify.env --check
+```
+
+해제: `python3 notify_kakao.py --uninstall`. 시험: `python3 -m unittest discover -s tests`
