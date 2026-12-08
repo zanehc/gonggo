@@ -4,7 +4,8 @@
 
 - 조회 페이지: https://zanehc.github.io/gonggo/
 - 수집 실행: `python collect.py` (Python 3.9 이상, 추가 설치 없음)
-- 자동 실행: `.github/workflows/collect.yml` (한국 시간 07:40, 12:40, 17:40)
+- 자동 실행: 이 PC의 작업 스케줄러 `GonggoCollect`가 `run.ps1`을 매일 07:40, 12:40, 17:40에 실행합니다. 교육청 사이트가 해외 접속을 막아 GitHub Actions에서는 수집할 수 없습니다.
+- 실행 기록: `run.log`
 
 ## 수집처
 
